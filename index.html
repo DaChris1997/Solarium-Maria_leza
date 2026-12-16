@@ -108,7 +108,7 @@
 <div id="estado">Cargando…</div>
 
 <script>
-  var VERSION = 'v9';
+  var VERSION = 'v10';
   var CARTEL_SEG = 50, PORTADA_SEG = 10; // cartel 50 s, pantalla de siempre 10 s
   var SEGUNDOS_MENSAJE = 7;
   var SEGUNDOS_ANTIDOBLE = 30;
@@ -245,7 +245,19 @@
     var c = document.getElementById('cartel'), on = true;
     c.querySelector('.h').onerror = function(){ c.classList.add('sinh'); };
     c.querySelector('.v').onerror = function(){ c.style.display = 'none'; };
+    // Cartel de Navidad hasta el 6 de enero de 2027 incluido; desde el 7 vuelve el de siempre
+    var FIN_NAVIDAD = new Date(2027, 0, 7, 0, 0, 0);
+    function ponerCartel(){
+      var nav = new Date() < FIN_NAVIDAD;
+      var v = nav ? 'cartel-navidad.jpg?v=10' : 'cartel.jpg?v=10';
+      var h = nav ? 'cartel-h-navidad.jpg?v=10' : 'cartel-h.jpg?v=10';
+      var iv = c.querySelector('.v'), ih = c.querySelector('.h');
+      if(iv.getAttribute('src') !== v) iv.setAttribute('src', v);
+      if(ih.getAttribute('src') !== h) ih.setAttribute('src', h);
+    }
+    ponerCartel();
     function ciclo(){
+      ponerCartel();
       c.classList.toggle('on', on);
       setTimeout(function(){ on = !on; ciclo(); }, (on ? CARTEL_SEG : PORTADA_SEG) * 1000);
     }
@@ -316,6 +328,16 @@
 
   cargarLista();
   setInterval(cargarLista, 60000);
+
+  // Autoactualización: si se publica una versión nueva en GitHub, el kiosco se recarga solo (sin interrumpir una lectura)
+  setInterval(function(){
+    fetch(location.pathname + '?nv=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(html){
+        var m = html.match(/var VERSION = '([^']+)'/);
+        if(m && m[1] !== VERSION && !ocupado && !camaraActiva) location.reload();
+      }).catch(function(){});
+  }, 120000);
 </script>
 </body>
 </html>
