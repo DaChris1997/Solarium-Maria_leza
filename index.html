@@ -108,7 +108,7 @@
 <div id="estado">Cargando…</div>
 
 <script>
-  var VERSION = 'v10';
+  var VERSION = 'v11';
   var CARTEL_SEG = 50, PORTADA_SEG = 10; // cartel 50 s, pantalla de siempre 10 s
   var SEGUNDOS_MENSAJE = 7;
   var SEGUNDOS_ANTIDOBLE = 30;
@@ -215,6 +215,11 @@
     if(camaraActiva) cerrarCamara();
 
     var c = clientes[id];
+    // 3x2 LPG: se vende ya, pero solo se puede usar desde el 8 de enero de 2027
+    if(c && /3x2/i.test(c.servicio||'') && /LPG/i.test(c.servicio||'') && new Date() < new Date(2027, 0, 8)){
+      pintar({id:id, ok:false, nombre:c.nombre, servicio:c.servicio, msg:'Bono válido desde el 8 de enero'}, true);
+      return;
+    }
     if(c){
       if(ultimaPasada[id] && ahora - ultimaPasada[id] < SEGUNDOS_ANTIDOBLE*1000){
         pintar({id:id, ok:true, repetido:true, nombre:c.nombre, servicio:c.servicio, restantes:c.bono - c.usadas}, true);
